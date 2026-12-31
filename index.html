@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7e9ee"><title>another year, still you.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+:root{--cream:#fbf7f2;--pink:#f1dce5;--pink2:#e8c8d6;--wine:#704b60;--ink:#563c4b;--muted:#967b88;--line:#eadbe1}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--cream);overflow:hidden;transition:background .35s ease,color .35s ease}button{font:inherit;cursor:pointer}.deck{height:100svh;width:100%;position:relative;overflow:hidden}.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px 22px;opacity:0;visibility:hidden;transform:translateX(4%);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.75,.2,1),visibility .5s,background .35s ease;overflow:auto}.slide.active{opacity:1;visibility:visible;transform:translateX(0)}.inner{width:min(100%,700px);margin:auto;text-align:center}.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}.headline{font:italic 500 clamp(38px,8vw,66px)/1.08 'Playfair Display',serif;color:var(--wine);margin:14px 0}.sub{font-size:13px;line-height:1.85;color:var(--muted);max-width:460px;margin:0 auto}.btn{border:1px solid #b993a5;border-radius:999px;padding:13px 21px;background:#fff9f7;color:var(--wine);font-size:11px;letter-spacing:.08em;transition:.2s}.btn:hover{transform:translateY(-2px);background:white}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.btn.dark{background:#ffffff1c;color:#fff5f8;border-color:#e8c2d2}.tinyline{height:1px;width:42px;background:#c9a9b5;margin:20px auto}.hint{font-size:10px;letter-spacing:.12em;color:#9d7e8c;text-transform:uppercase;margin-top:18px}
+
+/* Kontrol Pojok Kanan Atas: Mode Malam & Suara */
+.top-controls{position:fixed;top:14px;right:14px;z-index:1000;display:flex;gap:8px}
+.icon-toggle{width:38px;height:38px;border-radius:50%;border:1px solid #d4b8c5;background:rgba(255,250,248,0.92);color:var(--wine);font-size:15px;display:grid;place-items:center;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(112,75,96,0.12);transition:.22s ease}
+.icon-toggle:hover{transform:scale(1.07)}
+.icon-toggle.muted{opacity:.55}
+
+/* Mode Malam (Dark Mode) - Override Menyeluruh */
+body.dark-mode,
+body.dark-mode .deck{background:#181221;color:#f3e5ec}
+body.dark-mode .icon-toggle{background:rgba(46,35,58,0.92);border-color:#6f5378;color:#ffe6b8}
+body.dark-mode #s1,
+body.dark-mode #s4,
+body.dark-mode #s5,
+body.dark-mode #s5-detail,
+body.dark-mode #s-jar,
+body.dark-mode #s-known,
+body.dark-mode #wish,
+body.dark-mode #s8{background:radial-gradient(circle at 50% 35%,#2f223d,#181221 75%) !important}
+body.dark-mode .headline,
+body.dark-mode .session-card h3,
+body.dark-mode .session-letter .salute,
+body.dark-mode .session-letter .sign,
+body.dark-mode .known-title,
+body.dark-mode .wish-card label,
+body.dark-mode .signature,
+body.dark-mode .closing,
+body.dark-mode .numbers,
+body.dark-mode .riddle{color:#f7dce8 !important}
+body.dark-mode .sub,
+body.dark-mode .eyebrow,
+body.dark-mode .hint,
+body.dark-mode .session-card p,
+body.dark-mode .session-card .open-tag,
+body.dark-mode .thumb-item span,
+body.dark-mode .jar-hint,
+body.dark-mode .known-note,
+body.dark-mode .footnote,
+body.dark-mode .scratch-instruction,
+body.dark-mode .wish-result{color:#cfb6c4 !important}
+body.dark-mode .session-letter p,
+body.dark-mode .music-info b{color:#f2e2ea !important}
+body.dark-mode .panel,
+body.dark-mode .session-card,
+body.dark-mode .session-letter,
+body.dark-mode .known-item,
+body.dark-mode .wish-card,
+body.dark-mode .thumb-item,
+body.dark-mode .note-card,
+body.dark-mode .musicbox-custom,
+body.dark-mode .riddle-card,
+body.dark-mode .lightbox-box{background:#281e33 !important;border-color:#4c3957 !important;color:#f3e5ec !important}
+body.dark-mode .session-card:hover{background:#322640 !important;border-color:#826288 !important}
+body.dark-mode .btn{background:#392a47 !important;color:#fceaf1 !important;border-color:#795b80 !important}
+body.dark-mode .btn:hover{background:#473558 !important}
+body.dark-mode .pill-btn{background:#32253f !important;color:#f3dce7 !important;border-color:#664d6e !important}
+body.dark-mode .pill-btn.active-pill{background:#946782 !important;color:#fff !important;border-color:#946782 !important}
+body.dark-mode .wish-card textarea,
+body.dark-mode .answer{background:#1e1627 !important;border-color:#584261 !important;color:#f7ebf0 !important}
+body.dark-mode .scratchbox{background:#352740 !important}
+body.dark-mode .note-text{color:#f7e4ec !important}
+
+#s1{background:radial-gradient(circle at 50% 40%,#fffaf8,#f4e2e9 62%,#eed9e2)}
+#s1::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(232,180,203,0.35),transparent 70%);top:12%;left:50%;transform:translateX(-50%);pointer-events:none}
+.opening-art{width:118px;height:90px;margin:25px auto 18px;position:relative;display:grid;place-items:center}.envelope{width:95px;height:62px;background:#d9b5c4;border-radius:8px;position:relative;box-shadow:0 9px 18px #845d7025}.envelope:before{content:"";position:absolute;inset:0;background:#edcfda;clip-path:polygon(0 0,50% 58%,100% 0)}.seal{position:absolute;z-index:2;top:23px;left:39px;width:18px;height:18px;border-radius:50%;background:#986f82;color:#fff;font-size:11px;display:grid;place-items:center}.spark{position:absolute;color:#a77f91;animation:float 3s ease-in-out infinite}.spark.a{left:0;top:5px}.spark.b{right:0;top:18px;animation-delay:.7s}.spark.c{right:10px;bottom:0;animation-delay:1.2s}@keyframes float{50%{transform:translateY(-8px) rotate(12deg)}}
+
+.musicbox-custom{max-width:340px;margin:22px auto 18px;padding:13px 15px;background:rgba(255,249,247,0.92);border:1px solid #e4cad5;border-radius:18px;box-shadow:0 12px 28px rgba(112,75,96,0.08);display:flex;align-items:center;gap:12px;text-align:left;position:relative;z-index:1}
+.disc-vinyl{width:40px;height:40px;border-radius:50%;background:repeating-radial-gradient(circle,#79576a 0 2px,#b993a5 3px 5px);display:grid;place-items:center;color:#fff;font-size:13px;flex:none;box-shadow:0 4px 10px rgba(121,87,106,0.25)}
+.disc-vinyl.spinning{animation:spinDisc 6s linear infinite}
+@keyframes spinDisc{to{transform:rotate(360deg)}}
+.music-info{flex:1;min-width:0}
+.music-info b{display:block;font-size:12px;color:#563c4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-info small{display:block;font-size:10px;color:#967b88;margin-top:2px}
+.mini-progress{height:3px;background:#f0e1e7;border-radius:99px;margin-top:7px;overflow:hidden}
+.mini-progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#9f758a,#704b60);transition:width .25s linear}
+.play-circle{width:38px;height:38px;border:0;border-radius:50%;background:#79576a;color:#fff;font-size:14px;flex:none;display:grid;place-items:center;transition:transform .2s ease,background .2s ease}
+.play-circle:hover{transform:scale(1.06);background:#634456}
+
+.night{background:radial-gradient(circle at 50% 45%,#4b3757,#1d1629 75%);color:#fff0f5}
+.night .eyebrow,.night .sub{color:#e5c7d5}.night .headline{color:#fff0f5}
+.riddle-card{max-width:440px;margin:25px auto;background:#fffaf8;border:1px solid #ead6df;border-radius:20px;padding:25px;color:var(--ink);box-shadow:0 20px 60px #130f1d55}.riddle{font:italic 21px/1.5 'Playfair Display',serif;color:#704b60;margin:10px 0 18px}.answer{width:100%;border:1px solid #dfc8d2;background:#fff;border-radius:10px;padding:13px 14px;text-align:center;font:600 13px 'DM Sans';letter-spacing:.16em;color:#67495a;outline:none}.answer:focus{border-color:#9b7488;box-shadow:0 0 0 3px #e8d3dd77}.feedback{height:18px;font-size:11px;color:#9b6178;margin:10px 0 0}
+.year{font:600 clamp(100px,23vw,185px)/.85 'Playfair Display',serif;letter-spacing:-.075em;color:#ffe6b8;text-shadow:0 4px 25px rgba(255,196,138,0.55),0 0 60px rgba(244,158,196,0.45);margin:18px 0 25px}
+.fireworks{position:absolute;inset:0;pointer-events:none}.burst{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe9f2}.burst:before,.burst:after{content:"";position:absolute;inset:-24px;border:1px dotted #f6d5e2;border-radius:50%;animation:rays 2.8s infinite}.burst:after{inset:-39px;animation-delay:.25s}.b1{left:17%;top:25%}.b2{right:18%;top:22%;animation-delay:.8s}.b3{left:27%;bottom:23%;animation-delay:1.5s}.b4{right:26%;bottom:20%;animation-delay:1.1s}.b5{left:50%;top:13%;animation-delay:1.8s}@keyframes rays{0%{transform:scale(.15);opacity:0}25%{opacity:1}100%{transform:scale(1.6);opacity:0}}.confetti{position:absolute;top:-10%;width:7px;height:13px;background:#f5cbdc;opacity:.8;animation:fall 5s linear infinite}.confetti:nth-child(2){left:13%;animation-delay:-1s;background:#fff0bd}.confetti:nth-child(3){left:32%;animation-delay:-3s}.confetti:nth-child(4){left:69%;animation-delay:-2s;background:#fff0bd}.confetti:nth-child(5){left:87%;animation-delay:-.5s}@keyframes fall{to{transform:translateY(120vh) rotate(600deg)}}
+
+.fx-particle{position:fixed;pointer-events:none;z-index:1200;font-size:16px;animation:fxBurst 1.1s ease-out forwards}
+@keyframes fxBurst{
+  0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0deg)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.25) rotate(var(--rot))}
+}
+
+.panel{background:#fffdfb;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 45px #7853660d}.duration-panel{max-width:510px;margin:25px auto 0}.scratchbox{height:155px;position:relative;overflow:hidden;border-radius:14px;background:#f8edf1;touch-action:none;margin:18px auto 0}.under{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.numbers{font:italic 500 clamp(26px,6vw,40px)/1.25 'Playfair Display',serif;color:var(--wine)}.scratchbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.scratch-instruction{font-size:10px;color:var(--muted);letter-spacing:.1em;margin-top:12px}.scratch-meter{height:3px;background:#f0e2e8;border-radius:9px;max-width:230px;margin:12px auto 0;overflow:hidden}.scratch-meter i{display:block;width:0;height:100%;background:#a77b90;transition:width .15s}.after-scratch{display:none;margin-top:17px}
+
+#s5{background:#fbf7f2}
+.sessions-grid{max-width:560px;margin:24px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.session-card{border:1px solid var(--line);border-radius:18px;padding:18px 16px;background:#fffdfb;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;transition:.22s ease;box-shadow:0 10px 26px rgba(120,83,102,0.05)}
+.session-card:hover{transform:translateY(-3px);border-color:#c9a6b7;background:#fffaf8}
+.session-card .no{font-size:9px;letter-spacing:.16em;color:#ae899a;text-transform:uppercase}
+.session-card h3{font:italic 500 21px/1.2 'Playfair Display',serif;margin:10px 0 6px;color:var(--wine)}
+.session-card p{font-size:11px;line-height:1.65;color:var(--muted);margin:0}
+.session-card .open-tag{font-size:10px;color:var(--muted);margin-top:12px;letter-spacing:.06em}
+
+#s5-detail{background:#fbf7f2}
+.detail-top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:560px;margin:0 auto 14px;flex-wrap:wrap}
+.pill-btn{border:1px solid #cbb0bd;background:#fff9f7;color:#704b60;border-radius:999px;padding:7px 14px;font-size:10px;letter-spacing:.08em;transition:.2s}
+.pill-btn:hover{background:#fff;transform:translateY(-1px)}
+.pill-btn.active-pill{background:#79576a;color:#fff5f8;border-color:#79576a}
+.thumb-row{max-width:560px;margin:20px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.thumb-item{border:1px solid var(--line);background:#fffdfb;border-radius:12px;padding:6px;cursor:pointer;transition:.2s ease;text-align:center}
+.thumb-item:hover{transform:translateY(-2px);border-color:#b892a5}
+.thumb-item img{width:100%;height:78px;object-fit:cover;border-radius:8px;display:block}
+.thumb-item span{display:block;font-size:9px;color:var(--muted);margin-top:5px;letter-spacing:.04em;line-height:1.35}
+.thumb-placeholder{width:100%;height:78px;border-radius:8px;background:#f5e7ed;border:1px dashed #cfaec0;display:grid;place-items:center;font-size:10px;color:#8d6a7b;padding:6px;line-height:1.35}
+.session-letter{max-width:560px;margin:18px auto 0;text-align:left;background:#fffdfb;border:1px solid var(--line);padding:clamp(20px,4.5vw,30px);border-radius:6px 18px 18px 18px;box-shadow:0 16px 40px rgba(120,83,102,0.06)}
+.session-letter .salute{font:italic 22px 'Playfair Display',serif;color:var(--wine);margin-bottom:8px}
+.session-letter p{font-size:12px;line-height:1.9;color:var(--ink);margin:8px 0}
+.session-letter .sign{font:italic 20px 'Playfair Display',serif;color:var(--wine);margin-top:16px}
+
+.lightbox{position:fixed;inset:0;background:rgba(29,22,41,0.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+.lightbox.open{display:flex}
+.lightbox-box{position:relative;max-width:min(92vw,540px);width:100%;background:#fffaf8;border-radius:18px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,0.35);text-align:center}
+.lightbox-box img{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;display:block;background:#f4e7ec}
+.lightbox-caption{font-size:11px;color:var(--wine);margin-top:10px;font-style:italic}
+.lightbox-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:#704b60;color:#fff;font-size:14px;line-height:1}
+
+#s6{background:linear-gradient(155deg,#e58aa8,#f5dce4);transition:background .65s ease}
+#s6.opened{background:linear-gradient(155deg,#7d8d49,#5b6830)}
+#s6 .eyebrow{color:#6d4759}
+#s6 .headline{color:#5e394b}
+#s6.opened .eyebrow,#s6.opened .headline{color:#fff7e8}
+
+@keyframes gentleWiggle{
+  0%,100%{transform:rotate(-3deg) translateY(0)}
+  25%{transform:rotate(3deg) translateY(-3px)}
+  50%{transform:rotate(-2.5deg) translateY(1px)}
+  75%{transform:rotate(2.5deg) translateY(-2px)}
+}
+@keyframes paperSway{
+  0%,100%{transform:translateY(0) rotate(-0.7deg)}
+  50%{transform:translateY(-3px) rotate(0.7deg)}
+}
+.wiggle-env{position:relative;width:min(100%,285px);height:180px;margin:26px auto 10px;cursor:pointer;animation:gentleWiggle 2.4s ease-in-out infinite;transition:transform .3s ease,opacity .4s ease}
+.wiggle-env:hover{animation-play-state:paused;transform:scale(1.03)}
+.wiggle-env.opening{animation:none}
+.wiggle-box{position:relative;width:100%;height:100%;background:linear-gradient(160deg,#87994b,#647333);border-radius:12px;box-shadow:0 18px 36px rgba(72,38,54,0.22);overflow:hidden}
+.wiggle-box::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#99ac59,#72823c);clip-path:polygon(0 0,50% 56%,100% 0);z-index:2;transform-origin:top;transition:transform .6s cubic-bezier(.25,.8,.25,1)}
+.wiggle-box::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#5b692d,transparent 58%);clip-path:polygon(0 100%,50% 54%,100% 100%);z-index:1}
+.wiggle-seal{position:absolute;z-index:3;top:52%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9bb9,#d94678);display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:0 5px 12px rgba(90,20,45,0.28);transition:opacity .3s ease,transform .3s ease}
+.wiggle-env.opening .wiggle-box::before{transform:rotateX(160deg)}
+.wiggle-env.opening .wiggle-seal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+.wiggle-note{font:italic 12px 'Playfair Display',serif;color:#664153;margin-top:10px}
+.sway-letter{display:none;max-width:520px;margin:12px auto 0;text-align:left;color:#fff9ee;opacity:0;transition:opacity .55s ease}
+.sway-letter.show{display:block;opacity:1}
+.sway-top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sway-title{font:italic 600 clamp(28px,6.5vw,44px)/1.12 'Playfair Display',serif;text-align:center;color:#fff6e5;margin:0 auto}
+.skip-typing-btn{border:1px solid rgba(255,246,229,0.45);background:rgba(255,251,242,0.16);color:#fff9ee;border-radius:999px;padding:6px 13px;font-size:10px;letter-spacing:.08em;transition:.2s}
+.skip-typing-btn:hover{background:rgba(255,251,242,0.28)}
+.sway-card{background:rgba(255,251,242,0.14);border:1px solid rgba(255,246,229,0.32);border-radius:18px;padding:22px clamp(18px,4vw,28px);backdrop-filter:blur(4px);animation:paperSway 3.6s ease-in-out infinite}
+.sway-salute{font:italic 21px 'Playfair Display',serif;color:#ffe6f0;margin-bottom:8px}
+.sway-typed{font:13px/1.9 'DM Sans',sans-serif;color:#fffaf0;white-space:pre-line;min-height:135px}
+.sway-cursor{display:inline-block;width:2px;height:14px;background:#fffaf0;vertical-align:middle;margin-left:2px;animation:swayBlink .8s steps(1) infinite}
+@keyframes swayBlink{50%{opacity:0}}
+.sway-sign{font:italic 21px 'Playfair Display',serif;color:#ffe6f0;margin-top:16px;opacity:0;transition:opacity .5s ease}
+.sway-sign.show{opacity:1}
+
+#s-jar{background:linear-gradient(155deg,#f6e6ec,#fbf5ee)}
+.jar-stage{position:relative;width:190px;height:250px;margin:26px auto 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+.jar-stage:hover{transform:scale(1.03)}
+.jar-stage.shaking{animation:jarShake .48s ease}
+@keyframes jarShake{
+  0%,100%{transform:rotate(0) translateY(0)}
+  20%{transform:rotate(-8deg) translateY(-4px)}
+  40%{transform:rotate(8deg) translateY(-2px)}
+  60%{transform:rotate(-6deg) translateY(-3px)}
+  80%{transform:rotate(6deg) translateY(-1px)}
+}
+.jar-cork{position:absolute;top:14px;width:62px;height:28px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#c99a74,#a97a54);box-shadow:0 3px 6px rgba(80,50,30,0.2);z-index:2}
+.jar-neck{position:absolute;top:36px;width:82px;height:22px;border-radius:8px;background:rgba(255,255,255,0.65);border:2px solid rgba(180,150,165,0.45);z-index:3}
+.jar-body{position:absolute;top:52px;width:152px;height:184px;border-radius:34px 34px 28px 28px;background:linear-gradient(135deg,rgba(255,255,255,0.72),rgba(241,220,229,0.42));border:2px solid rgba(180,150,165,0.45);box-shadow:inset 10px 0 22px rgba(255,255,255,0.6),0 18px 34px rgba(112,75,96,0.12);overflow:hidden}
+.note-scroll{position:absolute;width:44px;height:18px;border-radius:9px;background:#fffaf2;border:1px solid #e2cdd5;box-shadow:0 2px 5px rgba(112,75,96,0.12)}
+.note-scroll::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%);background:#d98ca7;border-radius:2px}
+.ns1{bottom:18px;left:22px;transform:rotate(-18deg)}
+.ns2{bottom:20px;right:20px;transform:rotate(14deg)}
+.ns3{bottom:38px;left:48px;transform:rotate(8deg)}
+.ns4{bottom:54px;left:18px;transform:rotate(28deg)}
+.ns5{bottom:58px;right:24px;transform:rotate(-24deg)}
+.ns6{bottom:78px;left:52px;transform:rotate(-8deg)}
+.jar-hint{font:italic 12px 'Playfair Display',serif;color:var(--muted);margin-top:6px}
+
+#s-known{background:linear-gradient(145deg,#fbf5ee,#f5e5ec)}
+.known-list{max-width:560px;margin:22px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:11px;text-align:left}
+.known-item{background:#fffdfb;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 8px 22px rgba(120,83,102,0.05)}
+.known-num{font-size:9px;letter-spacing:.18em;color:#a88294;text-transform:uppercase;display:block;margin-bottom:4px}
+.known-title{font:italic 500 18px/1.25 'Playfair Display',serif;color:var(--wine);margin:0 0 6px}
+.known-note{font-size:11.5px;line-height:1.65;color:var(--muted);margin:0}
+@media(max-width:520px){.known-list{grid-template-columns:1fr}}
+
+.note-modal{position:fixed;inset:0;background:rgba(29,22,41,0.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+.note-modal.open{display:flex}
+.note-card{position:relative;max-width:min(90vw,390px);width:100%;background:#fffdf8;border:1px solid #e6d2da;border-radius:20px;padding:28px 24px 24px;text-align:center;box-shadow:0 24px 60px rgba(29,22,41,0.28);animation:notePop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes notePop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.note-no{font-size:10px;letter-spacing:.18em;color:#a98495;text-transform:uppercase;margin-bottom:10px}
+.note-text{font:italic 19px/1.6 'Playfair Display',serif;color:#624153;margin:0 0 20px}
+
+.signature{font:italic 24px 'Playfair Display',serif;color:var(--wine);margin-top:23px}
+#wish{background:linear-gradient(145deg,#f7e9ee,#fbf6ef)}.wish-card{max-width:520px;margin:24px auto 0;text-align:left;background:#fffdfb;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 45px #7853660d}.wish-card label{font:italic 20px 'Playfair Display',serif;color:var(--wine);display:block;margin-bottom:12px}.wish-card textarea{width:100%;min-height:145px;resize:vertical;border:1px solid #e4d1da;border-radius:12px;background:#fffaf9;padding:14px;font:13px/1.8 'DM Sans';color:#634a58;outline:none}.wish-card textarea:focus{border-color:#b38da0;box-shadow:0 0 0 3px #ead9e077}.wish-card textarea::placeholder{color:#b49ca7}.wish-result{display:none;text-align:center;margin-top:14px;color:var(--muted);font:italic 16px 'Playfair Display',serif}.wish-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+#s8{background:linear-gradient(145deg,#f4e3e9,#f9f3ed)}.closing{font:italic 500 clamp(37px,8vw,62px)/1.18 'Playfair Display',serif;color:var(--wine);margin:20px auto;max-width:560px}.footnote{font-size:10px;letter-spacing:.15em;color:var(--muted);margin-top:30px}
+@media(max-width:520px){.slide{padding:22px 18px}.sessions-grid{grid-template-columns:1fr}.session-card{min-height:112px}.year{font-size:clamp(100px,26vw,145px)}.riddle-card{padding:20px}}
+</style>
+</head>
+<body>
+<div class="top-controls">
+  <button type="button" class="icon-toggle" id="soundToggle" aria-label="Mute atau aktifkan efek suara" title="Efek suara">♪</button>
+  <button type="button" class="icon-toggle" id="themeToggle" aria-label="Ganti mode malam" title="Mode malam">☾</button>
+</div>
+
+<main class="deck">
+  <!-- #s1 -->
+  <section class="slide active" id="s1">
+    <div class="inner">
+      <div class="eyebrow">a little new year surprise · 2027</div>
+      <div class="opening-art">
+        <span class="spark a">✦</span>
+        <span class="spark b">✧</span>
+        <div class="envelope"><div class="seal">♡</div></div>
+        <span class="spark c">✦</span>
+      </div>
+      <h1 class="headline">another year,<br>still you.</h1>
+      <p class="sub">Before the year begins, there's a little something waiting for you.<br>Nothing too serious. (Okay, maybe a little.)</p>
+
+      <audio id="audio" src="audio.mp3" loop preload="auto" style="display:none"></audio>
+
+      <div class="musicbox-custom">
+        <div class="disc-vinyl" id="disc">♫</div>
+        <div class="music-info">
+          <b>Until I Found You</b>
+          <small id="track-sub">Stephen Sanchez · ketuk play untuk mulai</small>
+          <div class="mini-progress"><i id="audio-bar"></i></div>
+        </div>
+        <button type="button" class="play-circle" id="custom-play" aria-label="Play or pause">▶</button>
+      </div>
+
+      <button type="button" class="btn" id="start" disabled onclick="goToId('s2')">play the song to begin ♡</button>
+      <div class="hint">your little story starts here</div>
+    </div>
+  </section>
+
+  <!-- #s2 -->
+  <section class="slide night" id="s2">
+    <div class="inner">
+      <div class="eyebrow" style="color:#e5c7d5">before you enter...</div>
+      <h2 class="headline" style="color:#fff0f5">one tiny question.</h2>
+      <div class="riddle-card">
+        <div class="eyebrow">a little gate · solve to continue</div>
+        <div class="riddle">Seorang cewek paling cantik,<br>paling gemes, paling lucu.<br>Dia cewek paling baik.<br>Siapakah dia?</div>
+        <input class="answer" id="pass" placeholder="TYPE THE PASSWORD" autocomplete="off" maxlength="20">
+        <div class="feedback" id="feedback"></div>
+        <button type="button" class="btn" onclick="unlock()">unlock the surprise ↗</button>
+      </div>
+      <p class="sub" style="color:#e5c7d5;font-size:11px">psst... jawabannya cuma satu kata.</p>
+    </div>
+  </section>
+
+  <!-- #s3 -->
+  <section class="slide night" id="s3">
+    <div class="fireworks">
+      <i class="burst b1"></i><i class="burst b2"></i><i class="burst b3"></i><i class="burst b4"></i><i class="burst b5"></i>
+      <i class="confetti"></i><i class="confetti"></i><i class="confetti"></i><i class="confetti"></i><i class="confetti"></i>
+    </div>
+    <div class="inner" style="position:relative;z-index:2">
+      <div class="eyebrow" style="color:#e5c7d5">the clock has turned</div>
+      <h2 class="headline" style="color:#fff0f5">Happy New Year</h2>
+      <div class="year">2027</div>
+      <p class="sub" style="color:#e5c7d5">Here's to fresh pages, small adventures,<br>and having you around for all of it.</p>
+      <button type="button" class="btn dark" onclick="goToId('s4')">let's keep going ✦</button>
+    </div>
+  </section>
+
+  <!-- #s4 -->
+  <section class="slide" id="s4">
+    <div class="inner">
+      <div class="eyebrow">chapter one · us</div>
+      <h2 class="headline">our little time.</h2>
+      <p class="sub">A tiny number for all the ordinary days that became something special.</p>
+      <div class="panel duration-panel">
+        <div class="eyebrow">how long have we been together?</div>
+        <div class="scratchbox" id="scratchbox">
+          <div class="under">
+            <div class="numbers">302 days</div>
+            <div class="numbers" style="font-size:clamp(21px,5vw,30px)">5 hours 50 minutes</div>
+            <div class="eyebrow" style="margin-top:5px">and counting ♡</div>
+          </div>
+          <canvas id="scratch"></canvas>
+        </div>
+        <div class="scratch-instruction" id="scratchhint">rub the card gently to reveal</div>
+        <div class="scratch-meter"><i id="meter"></i></div>
+        <p class="sub" style="font:italic 15px 'Playfair Display',serif;margin-top:16px">turns out, time flies when it's you.</p>
+        <div class="after-scratch" id="afterScratch"><button type="button" class="btn" onclick="goToId('s5')">a little more about us →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- #s5 (4 Sesi) -->
+  <section class="slide" id="s5">
+    <div class="inner">
+      <div class="eyebrow">chapter two · our chapters</div>
+      <h2 class="headline">our little phases.</h2>
+      <p class="sub">Pilih salah satu sesi di bawah untuk buka foto &amp; cerita di dalamnya.</p>
+
+      <div class="sessions-grid">
+        <button type="button" class="session-card" onclick="openSession(0)">
+          <div>
+            <div class="no">01 — FIRST CHAT</div>
+            <h3>pertama kali chatan</h3>
+            <p>Dua orang yang sksd waktu pertama kali.</p>
+          </div>
+          <div class="open-tag">buka sesi →</div>
+        </button>
+
+        <button type="button" class="session-card" onclick="openSession(1)">
+          <div>
+            <div class="no">02 — DAY ONE</div>
+            <h3>day one pacaran</h3>
+            <p>Hari pertama resmi bareng dan mulai bikin cerita baru.</p>
+          </div>
+          <div class="open-tag">buka sesi →</div>
+        </button>
+
+        <button type="button" class="session-card" onclick="openSession(2)">
+          <div>
+            <div class="no">03 — UPS &amp; DOWNS</div>
+            <h3>berantem atau debat kecil</h3>
+            <p>Bagian yang kadang bikin pusing, tapi nunjukin kita peduli.</p>
+          </div>
+          <div class="open-tag">buka sesi →</div>
+        </button>
+
+        <button type="button" class="session-card" onclick="openSession(3)">
+          <div>
+            <div class="no">04 — MAKING UP</div>
+            <h3>saling maaf</h3>
+            <p>Selalu ada jalan buat saling ngertiin dan balik lagi.</p>
+          </div>
+          <div class="open-tag">buka sesi →</div>
+        </button>
+      </div>
+
+      <button type="button" class="btn" style="margin-top:22px" onclick="goToId('s6')">there's a letter for you →</button>
+    </div>
+  </section>
+
+  <!-- #s5-detail (Slide Fokus Per Sesi) -->
+  <section class="slide" id="s5-detail">
+    <div class="inner">
+      <div class="detail-top-bar">
+        <button type="button" class="pill-btn" onclick="goToId('s5')">← semua sesi</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="pill-btn" data-s-pill="0" onclick="openSession(0)">01 chatan</button>
+          <button type="button" class="pill-btn" data-s-pill="1" onclick="openSession(1)">02 day one</button>
+          <button type="button" class="pill-btn" data-s-pill="2" onclick="openSession(2)">03 debat</button>
+          <button type="button" class="pill-btn" data-s-pill="3" onclick="openSession(3)">04 maaf</button>
+        </div>
+      </div>
+
+      <div class="eyebrow" id="detailEyebrow">SESI 01</div>
+      <h2 class="headline" id="detailTitle" style="font-size:clamp(32px,7vw,52px)">pertama kali chatan</h2>
+      <p class="sub" id="detailSub">Ketuk salah satu foto kecil di bawah untuk memperbesar.</p>
+
+      <div class="thumb-row" id="detailThumbs"></div>
+      <div class="session-letter" id="detailLetter"></div>
+
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px">
+        <button type="button" class="pill-btn" onclick="goToId('s5')">kembali ke 4 sesi</button>
+        <button type="button" class="btn" onclick="goToId('s6')">lanjut ke surat utama →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- #s6 (Surat Goyang) -->
+  <section class="slide" id="s6">
+    <div class="inner">
+      <div class="eyebrow" id="swayEyebrow">chapter three · a note for you</div>
+      <h2 class="headline" id="swayHeadline">a little note<br>for Jesa.</h2>
+
+      <div id="swayClosed">
+        <div class="wiggle-env" id="swayEnv" role="button" tabindex="0" aria-label="Buka amplop surat">
+          <div class="wiggle-box">
+            <div class="wiggle-seal">♡</div>
+          </div>
+        </div>
+        <div class="wiggle-note">ketuk amplop yang lagi goyang itu ya ✦</div>
+      </div>
+
+      <div class="sway-letter" id="swayLetter">
+        <div class="sway-top-row">
+          <div class="sway-title">for our 2027</div>
+          <button type="button" class="skip-typing-btn" id="skipTypingBtn" onclick="skipTypingLetter()">skip ngetik ⏭</button>
+        </div>
+        <div class="sway-card">
+          <div class="sway-salute">Dear Jesa,</div>
+          <div class="sway-typed" id="swayTyped"></div>
+          <div class="sway-sign" id="swaySign">With love,<br>Nolan ♡</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn dark" id="swayNextBtn" style="margin-top:22px;display:none" onclick="goToId('s-jar')">buka botol catatan ✦</button>
+    </div>
+  </section>
+
+  <!-- #s-jar (Botol Catatan) -->
+  <section class="slide" id="s-jar">
+    <div class="inner">
+      <div class="eyebrow">little notes · just for you</div>
+      <h2 class="headline">tap the jar.</h2>
+      <p class="sub">Ada beberapa catatan kecil di dalam botol ini. Ketuk botolnya buat buka satu per satu.</p>
+
+      <div class="jar-stage" id="jarStage" role="button" tabindex="0" aria-label="Kocok botol catatan">
+        <div class="jar-cork"></div>
+        <div class="jar-neck"></div>
+        <div class="jar-body">
+          <i class="note-scroll ns1"></i>
+          <i class="note-scroll ns2"></i>
+          <i class="note-scroll ns3"></i>
+          <i class="note-scroll ns4"></i>
+          <i class="note-scroll ns5"></i>
+          <i class="note-scroll ns6"></i>
+        </div>
+      </div>
+
+      <div class="jar-hint" id="jarHint">tap / shake the bottle ✦</div>
+
+      <div style="margin-top:24px">
+        <button type="button" class="btn" onclick="goToId('s-known')">hal yang aku tau tentang kamu →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- #s-known (10 Hal yang Aku Tau Tentang Dia) -->
+  <section class="slide" id="s-known">
+    <div class="inner">
+      <div class="eyebrow">little details · noticed</div>
+      <h2 class="headline">what i know about you.</h2>
+      <p class="sub">10 hal kecil tentang kamu yang aku perhatiin dan ingat.</p>
+
+      <div class="known-list">
+        <div class="known-item">
+          <span class="known-num">01</span>
+          <h3 class="known-title">gabisa naik motor</h3>
+          <p class="known-note">udah gede ga bisa naik motor dek dek, kalah sama anak bayi. tapi gausah belajar lah, nanti jatuh malah luka semua, sayang motor nya</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">02</span>
+          <h3 class="known-title">cengeng banget</h3>
+          <p class="known-note">Dulu gara gara ga di notice di cc malah sampe nangis, jangan nangisan dek</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">03</span>
+          <h3 class="known-title">suka makan pedes</h3>
+          <p class="known-note">Doyan banget makan pedes heran, semua makanan pedes di masukin ke mulut, kuat bet lambungnya si bro</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">04</span>
+          <h3 class="known-title">suka nolan</h3>
+          <p class="known-note">Kalo yg ini ga usah diperjelas lah ya, dari jaman belom pacaran juga kamu udah kecintaan sama aku cuma ketutupan gengsi</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">05</span>
+          <h3 class="known-title">omongannya pedes banget</h3>
+          <p class="known-note">Dulu belom pacaran sering banget ngomong nyelekit. istigfar kata gua jes, jangan sering-sering</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">06</span>
+          <h3 class="known-title">suka nonton</h3>
+          <p class="known-note">Suka nonton kek nya ya, sering pamit buat nonton, tapi kita sama sih bey sama sama suka nonton, tapi u know lah aku suka nya nonton apa</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">07</span>
+          <h3 class="known-title">dream country amerika</h3>
+          <p class="known-note">Pengen banget kek nya terbang ke amerika, pengen ketemu putin bey?</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">08</span>
+          <h3 class="known-title">people pleaser</h3>
+          <p class="known-note">Kenapa ya kamu jadi orang itu ga enakan, aku ngerti kalo kamu emang enak sayang, tapi plis lah, cium juga lama lama</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">09</span>
+          <h3 class="known-title">ga gampang sakit bocahnya (sip)</h3>
+          <p class="known-note">Si paling ga gampang sakit bos, peecaya sayang</p>
+        </div>
+        <div class="known-item">
+          <span class="known-num">10</span>
+          <h3 class="known-title">keluar dari inj 😭😭😭</h3>
+          <p class="known-note">selangkah lagi sayang kamu bakal keluar dari tempat tragis miris itu</p>
+        </div>
+      </div>
+
+      <div style="margin-top:24px">
+        <button type="button" class="btn" onclick="goToId('wish')">now, your turn ♡</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- #wish -->
+  <section class="slide" id="wish">
+    <div class="inner">
+      <div class="eyebrow">a little space for you · 2027</div>
+      <h2 class="headline">your wishes.</h2>
+      <p class="sub">I've shared mine. Now I'd love to know what's on your mind.</p>
+      <div class="wish-card">
+        <label for="wishText">what are you wishing for this year?</label>
+        <textarea id="wishText" placeholder="Write anything you hope to do, feel, learn, or experience in 2027..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap">
+          <span class="eyebrow" style="font-size:9px">just for your little 2027 time capsule</span>
+          <button type="button" class="btn" onclick="saveWish()">seal my wish ♡</button>
+        </div>
+        <div class="wish-result" id="wishResult">wish saved in this little page. may it find its way to you ✧</div>
+        <div class="wish-actions" id="wishActions" style="display:none">
+          <button type="button" class="pill-btn" id="downloadCardBtn" onclick="downloadWishCard()">download card 🖼</button>
+          <button type="button" class="pill-btn" id="copyWishBtn" onclick="copyWish()">salin wish 📋</button>
+        </div>
+      </div>
+      <button type="button" class="btn" id="wishNext" style="margin-top:20px;display:none" onclick="goToId('s8')">one last thing →</button>
+    </div>
+  </section>
+
+  <!-- #s8 -->
+  <section class="slide" id="s8">
+    <div class="inner">
+      <div class="eyebrow">the final chapter</div>
+      <div style="font-size:25px;color:#b58a9d;margin:24px">✦</div>
+      <h2 class="headline" style="font-size:clamp(27px,5vw,40px)">the last page.</h2>
+      <p class="closing">new year,<br>same favorite person.</p>
+      <p class="sub">See you in all the little moments of 2027.</p>
+      <div class="signature">Nolan ♡</div>
+      <div class="footnote">01 · 01 · 2027 &nbsp; — &nbsp; END OF THIS LITTLE SURPRISE</div>
+      <button type="button" class="btn" style="margin-top:28px" onclick="goToId('s1')">read it again ↺</button>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-box">
+    <button type="button" class="lightbox-close" onclick="closeLightbox(event)" aria-label="Tutup">×</button>
+    <img id="lightboxImg" src="" alt="Foto diperbesar">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+</div>
+
+<div class="note-modal" id="noteModal">
+  <div class="note-card">
+    <div class="note-no" id="noteNo">NOTE 01</div>
+    <p class="note-text" id="noteText"></p>
+    <button type="button" class="btn" id="closeNoteBtn">simpan catatan ♡</button>
+  </div>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let current=0;
+
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  if(n===current)return;
+  slides[current].classList.remove('active');
+  current=n;
+  slides[current].classList.add('active');
+  slides[current].scrollTop=0;
+  if(slides[current].id==='s4' && typeof setup==='function' && !revealed){
+    setTimeout(()=>setup(),120);
+  }
+}
+
+function goToId(id){
+  const idx=slides.findIndex(s=>s.id===id);
+  if(idx!==-1)go(idx);
+}
+
+/* Efek Suara Web Audio API */
+let soundMuted=false;
+let audioCtx=null;
+const soundToggle=document.getElementById('soundToggle');
+
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx)audioCtx=new Ctx();
+  }
+  if(audioCtx && audioCtx.state==='suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
+  return audioCtx;
+}
+
+function playTone(freq,duration=0.14,type='sine',delay=0,gainPeak=0.12){
+  if(soundMuted)return;
+  const ctx=getAudioCtx();
+  if(!ctx)return;
+  const now=ctx.currentTime+delay;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(freq,now);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(gainPeak,now+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now+duration+0.02);
+}
+
+function sfxSuccess(){
+  playTone(587.33,0.14,'triangle',0,0.12);
+  playTone(880,0.22,'sine',0.08,0.12);
+}
+
+function sfxPop(){
+  playTone(440,0.09,'sine',0,0.1);
+  playTone(659.25,0.13,'sine',0.06,0.09);
+}
+
+function sfxCopy(){
+  playTone(783.99,0.1,'sine',0,0.09);
+  playTone(1046.5,0.16,'sine',0.07,0.09);
+}
+
+soundToggle.addEventListener('click',()=>{
+  soundMuted=!soundMuted;
+  soundToggle.textContent=soundMuted?'✕':'♪';
+  soundToggle.classList.toggle('muted',soundMuted);
+  if(!soundMuted)sfxPop();
+});
+
+/* Mode Malam */
+const themeToggle=document.getElementById('themeToggle');
+function applyTheme(isDark){
+  document.body.classList.toggle('dark-mode',isDark);
+  themeToggle.textContent=isDark?'☀':'☾';
+  try{localStorage.setItem('jeca_dark_mode',isDark?'1':'0')}catch(e){}
+}
+themeToggle.addEventListener('click',()=>{
+  const next=!document.body.classList.contains('dark-mode');
+  applyTheme(next);
+  sfxPop();
+});
+try{
+  if(localStorage.getItem('jeca_dark_mode')==='1')applyTheme(true);
+}catch(e){}
+
+/* Efek Confetti / Sparkle Burst */
+function spawnSparkles(originEl,count=18){
+  const symbols=['✦','✧','♡','*','⋆'];
+  const colors=['#f5b5cd','#ffe6b8','#d8b5f5','#ffffff','#f28eb0'];
+  const rect=originEl?originEl.getBoundingClientRect():{left:window.innerWidth/2,top:window.innerHeight/2,width:0,height:0};
+  const cx=rect.left+rect.width/2;
+  const cy=rect.top+rect.height/2;
+
+  for(let i=0;i<count;i++){
+    const el=document.createElement('span');
+    el.className='fx-particle';
+    el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    el.style.color=colors[Math.floor(Math.random()*colors.length)];
+    el.style.left=cx+'px';
+    el.style.top=cy+'px';
+    const angle=(Math.PI*2*i)/count + (Math.random()*0.4-0.2);
+    const dist=55+Math.random()*95;
+    el.style.setProperty('--tx',`${Math.cos(angle)*dist}px`);
+    el.style.setProperty('--ty',`${Math.sin(angle)*dist-25}px`);
+    el.style.setProperty('--rot',`${Math.random()*240-120}deg`);
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1150);
+  }
+}
+
+function unlock(){
+  const validPasswords=['aku','jesha','jeca','kajesha','pibey','jesa'];
+  const input=document.getElementById('pass');
+  const v=input.value.trim().toLowerCase();
+  const fb=document.getElementById('feedback');
+  if(validPasswords.includes(v)){
+    fb.style.color='#668b70';
+    fb.textContent='correct. come on in ♡';
+    sfxSuccess();
+    spawnSparkles(input,22);
+    setTimeout(()=>goToId('s3'),650);
+  }else{
+    fb.style.color='#9b6178';
+    fb.textContent='not quite... coba tebak lagi.';
+    playTone(220,0.14,'sawtooth',0,0.06);
+  }
+}
+document.getElementById('pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+
+const sessionsData=[
+  {
+    eyebrow:'SESI 01 · FIRST CHAT',
+    title:'pertama kali chatan',
+    sub:'Dua orang yang sksd waktu pertama kali.',
+    photos:[
+      {src:'day1chatan.jpg',label:'foto 1, day one aku kirim foto jj ke kamu'},
+      {src:'chatan2.jpg',label:'nyuruh tapi kok maksa kak'}
+    ],
+    salute:'Untuk awal obrolan kita,',
+    paragraphs:[
+      'Lucu ya kita dulu, waktu pertama kali kenal.',
+      'Nyatanya kalo kamu ga bikin editan jedag jedug mungkin ga bakal ada kita, bey. ternyata obrolan kecil itu yang bikin kita jadi punya banyak cerita.'
+    ],
+    sign:'— Nolan'
+  },
+  {
+    eyebrow:'SESI 02 · DAY ONE',
+    title:'day one pacaran',
+    sub:'Hari pertama resmi bareng dan mulai bikin cerita baru.',
+    photos:[
+      {src:'day1off.jpg',label:'foto 1, teks proklamasi tuh'},
+      {src:'c2.jpg',label:'foto 2, diterima tuh gua'},
+      {src:'pacaran.jpg',label:'foto 3, manggil pacarku tuh'}
+    ],
+    salute:'Untuk day one kita,',
+    paragraphs:[
+      '4 Maret 2026, aku dan kamu resmi jadi kita. still one of the days i hold closest. hari ketika aku akhirnya bisa menyebut kamu sebagai bagian dari hidupku, bukan cuma seseorang yang singgah di dalamnya. and ever since, i have wanted to make this little story last.',
+      'Wkwkwk aku ga ada plan padahal mau nembak kamu di saat itu, padahal plan ku mau nembak di malem nya, maaf ya udah ga tahan.'
+    ],
+    sign:'— Nolan'
+  },
+  {
+    eyebrow:'SESI 03 · UPS & DOWNS',
+    title:'berantem atau debat kecil',
+    sub:'Bagian yang kadang bikin pusing, tapi nunjukin kita peduli.',
+    photos:[
+      {src:'debat1.jpg',label:'foto 1, si paling cool tuh'},
+      {src:'debat2.jpg',label:'foto 2, si paling break up'},
+      {src:'debat3.jpg',label:'foto 3, yang bro rasakan setelah bilang udahan'}
+    ],
+    salute:'Untuk debat-debat kecil kita,',
+    paragraphs:[
+      'jujur aku selalu sedih tiap kita berantem, apalagi cuma karna hal kecil yg sebenernya bisa diselesain baik baik. maaf kalo aku masih sering ngutamain ego daripada perasaan cewek ku sendiri.',
+      'aku tau kita ga selalu mudah buat satu sama lain. ada hari kamu kesel sama aku, ada saat aku ga ngerti kamu. ternyata, sayang aja ga selalu bikin kita saling paham. sometimes, ada ego dan salah paham. but those moments happened, and so did we.'
+    ],
+    sign:'— Nolan'
+  },
+  {
+    eyebrow:'SESI 04 · MAKING UP',
+    title:'saling maaf',
+    sub:'Selalu ada jalan buat saling ngertiin dan balik lagi.',
+    photos:[
+      {src:'maaf1.jpg',label:'foto 1, bikin pusing kek bianglala tuh'},
+      {src:'maaf2.jpg',label:'foto 2, si paling males'},
+      {src:'maaf3.jpg',label:'foto 3, iya dimaafin'},
+      {src:'maaf4.jpg',label:'foto 4, maaf juga'}
+    ],
+    salute:'Untuk setiap saling maaf kita,',
+    paragraphs:[
+      'Mungkin aku orangnya susah buat nurunin ego buat minta maaf duluan, dan selalu kamu yang mulai bey, sorry ya.',
+      'Mungkin ada beberapa hal yang masih terasa setelah kita saling menyakiti. tapi aku harap, di antara semua maaf yang pernah kita ucapkan, ga ada satu pun yang sia sia. bcs every apology means we still care enough to try again. Makasih karena selalu mau saling memaafkan dan milih lanjut bareng.'
+    ],
+    sign:'— Nolan'
+  }
+];
+
+function openSession(index){
+  const s=sessionsData[index]||sessionsData[0];
+  document.getElementById('detailEyebrow').textContent=s.eyebrow;
+  document.getElementById('detailTitle').textContent=s.title;
+  document.getElementById('detailSub').textContent=s.sub;
+
+  document.querySelectorAll('[data-s-pill]').forEach(btn=>{
+    btn.classList.toggle('active-pill',Number(btn.dataset.sPill)===index);
+  });
+
+  const thumbsWrap=document.getElementById('detailThumbs');
+  thumbsWrap.innerHTML='';
+  s.photos.forEach((p,i)=>{
+    const item=document.createElement('div');
+    item.className='thumb-item';
+    item.title='Ketuk untuk memperbesar foto';
+
+    const img=document.createElement('img');
+    img.src=p.src;
+    img.alt=p.label || `Foto ${i+1}`;
+
+    const fb=document.createElement('div');
+    fb.className='thumb-placeholder';
+    fb.textContent=`${p.src}\n(klik cek)`;
+    fb.style.display='none';
+
+    img.onerror=()=>{
+      img.style.display='none';
+      fb.style.display='grid';
+    };
+
+    const cap=document.createElement('span');
+    cap.textContent=`${p.label || `foto ${i+1}`} · tap`;
+
+    item.appendChild(img);
+    item.appendChild(fb);
+    item.appendChild(cap);
+
+    item.addEventListener('click',()=>{
+      openLightbox(p.src, `${s.title} — ${p.label || `foto ${i+1}`}`);
+    });
+
+    thumbsWrap.appendChild(item);
+  });
+
+  const letterWrap=document.getElementById('detailLetter');
+  const pHtml=s.paragraphs.map(txt=>`<p>${txt}</p>`).join('');
+  letterWrap.innerHTML=`
+    <div class="salute">${s.salute}</div>
+    ${pHtml}
+    <div class="sign">${s.sign}</div>
+  `;
+
+  goToId('s5-detail');
+}
+
+function openLightbox(src,caption){
+  const lb=document.getElementById('lightbox');
+  const lbImg=document.getElementById('lightboxImg');
+  const lbCap=document.getElementById('lightboxCaption');
+  lbImg.src=src;
+  lbCap.textContent=caption||'';
+  lb.classList.add('open');
+}
+
+function closeLightbox(e){
+  if(e.target.id==='lightbox' || e.target.classList.contains('lightbox-close')){
+    document.getElementById('lightbox').classList.remove('open');
+  }
+}
+
+const swayLetterText=`Happy new year, bey.
+
+Thank u for being part of my year. Kalo dipikir pikir, banyak banget hal yg udah kita lewatin bareng. Ada hari hari yang bikin aku bersyukur banget punya kamu, tapi ada juga hari ketika kita justru sering bikin sedih dan kecewa satu sama lain. Aku tau aku masih punya banyak kurangnya buat nge treat kamu. Masih sering nurutin ego, gampang kebawa emosi, sampe lupa kalo kamu juga punya perasaan yang harus aku jaga. Im sorry, bey. Maaf buat kata kata dan sikap aku yang mungkin masih kamu inget sampe sekarang. Sometimes i wish i could go back, bukan buat ngulang cerita kita, tapi buat belajar nge treat kamu lebih baik di beberapa momen yg dulu sempet aku sia siain. Ada hal hal yang mungkin ga bisa aku perbaiki lagi, and that honestly makes me sad.
+
+Jujur, aku ga pernah mau jadi alesan kamu ngerasa sendiri di hubungan ini. Aku ga mau kamu harus terus jelasin perasaan kamu cuma biar aku bisa ngerti, atau nahan rasa kecewa, sakit hati karna aku belom bisa ngendaliin ego ku sendiri. Aku sadar kalo sayang aja ga cukup kalo sikap aku masih sering bikin kamu sedih. I still have a lot to learn, and i want u to feel that im trying, not just hear me say it. Aku pengen lebih ngerti kamu, lebih sabar, dan lebih bisa jaga perasaan kamu, bahkan ketika kita lagi ga searah. Aku ga berharap kita ga akan pernah berantem lagi, but i hope we learn to handle things better without making each other feel unwanted.
+
+Buat tahun ini, aku berharap banyak hal baik datang ke hidup kamu. Semoga apa pun yang lagi kamu usahain bisa tercapai, dan semoga hari hari kamu punya lebih banyak alasan buat seneng. I hope life gets a little kinder to u. Aku juga berharap masih bisa jadi bagian dari hari hari sederhana kamu, dari cerita kecil kamu,sampai hal hal kecil yang mungkin suatu saat bakal kita kangenin bey. I dont need every moment to be special, bcs even the most ordinary days feel different when i get to spend them with u. Masih banyak cerita kamu yang pengen aku tau, dan masih banyak hari yang pengen aku lewatin bareng kamu.
+
+Im really glad its u. Setelah semua yang terjadi, aku masih punya banyak hal yang pengen aku bagi sama kamu. Aku ga tau akan kayak apa perjalanan kita tahun ini, tapi aku harap kita ga berhenti milih satu sama lain hanya karena ada hari hari yang ga gampang buat kita lalui. I hope we grow together, love each other better, and never lose the little things that brought us this far. Thank you for being part of my life, bey. Semoga nanti, ketika tahun ini udah selesai, kita bisa lihat ke belakang dan sadar kalau kita udah ngelewati banyak hal, belajar banyak hal, dan masih punya satu sama lain. And hopefully, when another year comes, i'll still have u to write another letter for. I love u so much.`;
+
+let swayOpened=false;
+let swayTimer=null;
+
+function finishLetterTyping(){
+  clearInterval(swayTimer);
+  const typed=document.getElementById('swayTyped');
+  const sign=document.getElementById('swaySign');
+  const nextBtn=document.getElementById('swayNextBtn');
+  const skipBtn=document.getElementById('skipTypingBtn');
+  if(typed)typed.textContent=swayLetterText;
+  if(sign)sign.classList.add('show');
+  if(nextBtn)nextBtn.style.display='inline-block';
+  if(skipBtn)skipBtn.style.display='none';
+}
+
+function skipTypingLetter(){
+  sfxPop();
+  finishLetterTyping();
+}
+
+function openSwayLetter(){
+  if(swayOpened)return;
+  swayOpened=true;
+  sfxPop();
+
+  const slide=document.getElementById('s6');
+  const env=document.getElementById('swayEnv');
+  const closed=document.getElementById('swayClosed');
+  const eyebrow=document.getElementById('swayEyebrow');
+  const headline=document.getElementById('swayHeadline');
+  const letter=document.getElementById('swayLetter');
+  const typed=document.getElementById('swayTyped');
+
+  if(env)env.classList.add('opening');
+
+  setTimeout(()=>{
+    if(closed)closed.style.display='none';
+    if(headline)headline.style.display='none';
+    if(eyebrow)eyebrow.textContent='chapter three · for you';
+    if(slide)slide.classList.add('opened');
+
+    if(letter){
+      letter.style.display='block';
+      requestAnimationFrame(()=>letter.classList.add('show'));
+    }
+
+    let i=0;
+    clearInterval(swayTimer);
+    if(typed){
+      swayTimer=setInterval(()=>{
+        i++;
+        typed.innerHTML=swayLetterText.slice(0,i)+'<span class="sway-cursor"></span>';
+        if(i>=swayLetterText.length){
+          finishLetterTyping();
+        }
+      },28);
+    }
+  },550);
+}
+
+const swayEnvEl=document.getElementById('swayEnv');
+if(swayEnvEl){
+  swayEnvEl.addEventListener('click',openSwayLetter);
+  swayEnvEl.addEventListener('keydown',e=>{
+    if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      openSwayLetter();
+    }
+  });
+}
+
+const jarNotes=[
+  'Makasih ya udah sama aku sampe detik ini.',
+  'Semoga kamu selalu dikelilingi orang orang baik ya, sehat terus.',
+  'Kalo lagi capek atau pusing, jangan lupa istirahat sebentar.',
+  'Semoga di tahun 2027 makin banyak alasan kecil buat kamu senyum.',
+  'Lucu ya kalau inget gimana awal mula kita bisa saling kenal.',
+  'Makasih karena sudah mau saling ngerti di hari-hari yang kurang pas.'
+];
+let jarIndex=0;
+
+function shakeJar(){
+  const jar=document.getElementById('jarStage');
+  const modal=document.getElementById('noteModal');
+  const no=document.getElementById('noteNo');
+  const text=document.getElementById('noteText');
+  if(!jar || !modal)return;
+
+  jar.classList.remove('shaking');
+  void jar.offsetWidth;
+  jar.classList.add('shaking');
+  sfxPop();
+  spawnSparkles(jar,16);
+
+  setTimeout(()=>{
+    const idx=jarIndex % jarNotes.length;
+    jarIndex++;
+    if(no)no.textContent=`NOTE 0${idx+1} · OF 0${jarNotes.length}`;
+    if(text)text.textContent=jarNotes[idx];
+    modal.classList.add('open');
+  },420);
+}
+
+function closeNoteModal(){
+  const modal=document.getElementById('noteModal');
+  if(modal)modal.classList.remove('open');
+}
+
+const jarStageEl=document.getElementById('jarStage');
+if(jarStageEl){
+  jarStageEl.addEventListener('click',shakeJar);
+  jarStageEl.addEventListener('keydown',e=>{
+    if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      shakeJar();
+    }
+  });
+}
+
+const noteModalEl=document.getElementById('noteModal');
+if(noteModalEl){
+  noteModalEl.addEventListener('click',e=>{
+    if(e.target===noteModalEl)closeNoteModal();
+  });
+}
+
+const closeNoteBtnEl=document.getElementById('closeNoteBtn');
+if(closeNoteBtnEl){
+  closeNoteBtnEl.addEventListener('click',closeNoteModal);
+}
+
+const audioEl=document.getElementById('audio');
+const playBtn=document.getElementById('custom-play');
+const startBtn=document.getElementById('start');
+const discEl=document.getElementById('disc');
+const barEl=document.getElementById('audio-bar');
+const subEl=document.getElementById('track-sub');
+
+function formatTime(sec){
+  if(!isFinite(sec))return'0:00';
+  const m=Math.floor(sec/60);
+  const s=Math.floor(sec%60).toString().padStart(2,'0');
+  return`${m}:${s}`;
+}
+
+function enableStart(label){
+  startBtn.disabled=false;
+  startBtn.textContent=label||'enter the little surprise ↗';
+}
+
+playBtn.addEventListener('click',async()=>{
+  getAudioCtx();
+  if(audioEl.paused){
+    try{
+      await audioEl.play();
+    }catch(err){
+      subEl.textContent='audio.mp3 tidak ditemukan · tetap bisa lanjut';
+      enableStart('enter the little surprise ↗');
+    }
+  }else{
+    audioEl.pause();
+  }
+});
+
+audioEl.addEventListener('play',()=>{
+  playBtn.textContent='❚❚';
+  discEl.classList.add('spinning');
+  enableStart('enter the little surprise ↗');
+});
+
+audioEl.addEventListener('pause',()=>{
+  playBtn.textContent='▶';
+  discEl.classList.remove('spinning');
+  if(audioEl.currentTime>0){
+    subEl.textContent=`Stephen Sanchez · dijeda (${formatTime(audioEl.currentTime)})`;
+  }
+});
+
+audioEl.addEventListener('timeupdate',()=>{
+  if(audioEl.duration){
+    barEl.style.width=`${(audioEl.currentTime/audioEl.duration)*100}%`;
+    subEl.textContent=`Stephen Sanchez · ${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+  }
+});
+
+const canvas=document.getElementById('scratch');
+const box=document.getElementById('scratchbox');
+const ctx=canvas.getContext('2d');
+let drawing=false,revealed=false;
+
+function setup(){
+  const r=box.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const d=window.devicePixelRatio||1;
+  canvas.width=r.width*d;
+  canvas.height=r.height*d;
+  ctx.setTransform(d,0,0,d,0,0);
+  const g=ctx.createLinearGradient(0,0,r.width,r.height);
+  g.addColorStop(0,'#dfc2ce');
+  g.addColorStop(1,'#c69faf');
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,r.width,r.height);
+  ctx.textAlign='center';
+  ctx.fillStyle='#76566a';
+  ctx.font='10px DM Sans';
+  ctx.fillText('A LITTLE SECRET',r.width/2,r.height/2-5);
+  ctx.font='11px DM Sans';
+  ctx.fillText('✧ scratch to uncover ✧',r.width/2,r.height/2+17);
+}
+
+function point(e){
+  const r=canvas.getBoundingClientRect();
+  return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+function rub(e){
+  if(!drawing||revealed)return;
+  const p=point(e);
+  ctx.globalCompositeOperation='destination-out';
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,13,0,Math.PI*2);
+  ctx.fill();
+  check();
+}
+
+function check(){
+  const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  let clear=0,total=0;
+  for(let i=3;i<d.length;i+=32){
+    total++;
+    if(d[i]<30)clear++;
+  }
+  const ratio=clear/total;
+  document.getElementById('meter').style.width=Math.min(100,ratio*100)+'%';
+  if(ratio>.72){
+    revealed=true;
+    sfxSuccess();
+    document.getElementById('scratchhint').textContent='there it is — 302 days and counting ♡';
+    canvas.style.transition='opacity 1.4s ease';
+    canvas.style.opacity='0';
+    setTimeout(()=>canvas.remove(),1450);
+    document.getElementById('afterScratch').style.display='block';
+  }
+}
+
+canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);rub(e)});
+canvas.addEventListener('pointermove',rub);
+['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>drawing=false));
+setup();
+
+function saveWish(){
+  const value=document.getElementById('wishText').value.trim();
+  if(!value){document.getElementById('wishText').focus();return}
+  try{localStorage.setItem('jeca_2027_wish',value)}catch(e){}
+  sfxSuccess();
+  document.getElementById('wishResult').style.display='block';
+  document.getElementById('wishActions').style.display='flex';
+  document.getElementById('wishNext').style.display='inline-block';
+}
+
+function measureWrappedLines(c,text,maxWidth,lineHeight){
+  const paragraphs=text.split('\n');
+  const lines=[];
+  paragraphs.forEach((para,pIdx)=>{
+    const words=para.split(/\s+/).filter(Boolean);
+    if(words.length===0){
+      lines.push({text:'',yOffset:0,gap:lineHeight*0.5});
+      return;
+    }
+    let line='';
+    for(let n=0;n<words.length;n++){
+      const testLine=line?line+' '+words[n]:words[n];
+      if(c.measureText(testLine).width>maxWidth && line){
+        lines.push({text:line,gap:lineHeight});
+        line=words[n];
+      }else{
+        line=testLine;
+      }
+    }
+    if(line){
+      lines.push({text:line,gap:pIdx<paragraphs.length-1?lineHeight*1.35:lineHeight});
+    }
+  });
+  return lines;
+}
+
+function downloadWishCard(){
+  const value=document.getElementById('wishText').value.trim();
+  const btn=document.getElementById('downloadCardBtn');
+  if(!value){document.getElementById('wishText').focus();return}
+
+  const w=860;
+  const padX=52;
+  const padY=52;
+  const boxW=w-padX*2;
+  const textMaxW=boxW-132;
+  const lineHeight=46;
+
+  // Ukur tinggi teks dulu biar ukuran card pas sesuai isi wish
+  const tempCanvas=document.createElement('canvas');
+  const tg=tempCanvas.getContext('2d');
+  tg.font='italic 500 31px "Playfair Display", Georgia, serif';
+  const lines=measureWrappedLines(tg,'“'+value+'”',textMaxW,lineHeight);
+
+  let textBlockH=0;
+  lines.forEach((ln,idx)=>{
+    textBlockH+=idx<lines.length-1?ln.gap:lineHeight;
+  });
+
+  const qPadTop=38;
+  const qPadBottom=38;
+  const qBoxH=Math.max(126,textBlockH+qPadTop+qPadBottom);
+
+  const headerToQuote=220;
+  const quoteToFooter=48;
+  const footerH=56;
+  const boxH=headerToQuote+qBoxH+quoteToFooter+footerH;
+  const h=boxH+padY*2;
+
+  const c=document.createElement('canvas');
+  c.width=w;
+  c.height=h;
+  const g=c.getContext('2d');
+
+  // Latar belakang malam keunguan bergaya vintage postcard
+  const bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#241836');
+  bg.addColorStop(0.55,'#38224a');
+  bg.addColorStop(1,'#1e142c');
+  g.fillStyle=bg;
+  g.fillRect(0,0,w,h);
+
+  // Cahaya bokeh lembut proporsional dengan tinggi card
+  const glow1=g.createRadialGradient(w-140,150,10,w-140,150,210);
+  glow1.addColorStop(0,'rgba(255, 224, 178, 0.22)');
+  glow1.addColorStop(1,'rgba(255, 224, 178, 0)');
+  g.fillStyle=glow1;
+  g.beginPath();
+  g.arc(w-140,150,210,0,Math.PI*2);
+  g.fill();
+
+  const glow2=g.createRadialGradient(140,h-150,10,140,h-150,210);
+  glow2.addColorStop(0,'rgba(245, 166, 198, 0.18)');
+  glow2.addColorStop(1,'rgba(245, 166, 198, 0)');
+  g.fillStyle=glow2;
+  g.beginPath();
+  g.arc(140,h-150,210,0,Math.PI*2);
+  g.fill();
+
+  // Taburan titik bintang kecil sesuai tinggi
+  const stars=[
+    [110,105,2.2],[740,100,2],[105,h-110,2],[750,h-105,2.2],[430,86,1.8]
+  ];
+  g.fillStyle='rgba(255, 238, 200, 0.65)';
+  stars.forEach(([sx,sy,sr])=>{
+    g.beginPath();
+    g.arc(sx,sy,sr,0,Math.PI*2);
+    g.fill();
+  });
+
+  // Bingkai luar & dalam bergaya kartu pos
+  const rad=30;
+  g.fillStyle='rgba(44, 29, 64, 0.9)';
+  g.strokeStyle='rgba(255, 226, 184, 0.45)';
+  g.lineWidth=3;
+  g.beginPath();
+  g.roundRect(padX,padY,boxW,boxH,rad);
+  g.fill();
+  g.stroke();
+
+  g.strokeStyle='rgba(245, 194, 214, 0.24)';
+  g.lineWidth=1.5;
+  g.beginPath();
+  g.roundRect(padX+15,padY+15,boxW-30,boxH-30,22);
+  g.stroke();
+
+  // Stempel / segel 2027 di sudut kanan atas
+  g.save();
+  g.translate(w-padX-104,padY+48);
+  g.rotate(0.14);
+  g.strokeStyle='rgba(255, 226, 184, 0.55)';
+  g.lineWidth=2;
+  g.setLineDash([6,4]);
+  g.strokeRect(-40,-22,80,44);
+  g.setLineDash([]);
+  g.fillStyle='#ffe6b8';
+  g.font='700 14px "DM Sans", sans-serif';
+  g.textAlign='center';
+  g.fillText('2027 ♡',0,5);
+  g.restore();
+
+  // Header kartu
+  g.textAlign='center';
+  g.fillStyle='#e5c7d5';
+  g.font='600 16px "DM Sans", sans-serif';
+  g.fillText("JESA'S 2027 WISH CAPSULE",w/2,padY+74);
+
+  g.fillStyle='#ffe6b8';
+  g.font='italic 600 50px "Playfair Display", Georgia, serif';
+  g.fillText('my 2027 wish.',w/2,padY+134);
+
+  // Garis hias emas
+  g.strokeStyle='rgba(255, 226, 184, 0.45)';
+  g.lineWidth=2;
+  g.beginPath();
+  g.moveTo(w/2-68,padY+166);
+  g.lineTo(w/2+68,padY+166);
+  g.stroke();
+
+  // Kotak kutipan wish yang mengikuti panjang teks
+  const qTop=padY+headerToQuote;
+  g.fillStyle='rgba(255, 250, 244, 0.06)';
+  g.strokeStyle='rgba(255, 230, 184, 0.22)';
+  g.lineWidth=1.5;
+  g.beginPath();
+  g.roundRect(padX+44,qTop,boxW-88,qBoxH,20);
+  g.fill();
+  g.stroke();
+
+  g.fillStyle='#fff6eb';
+  g.font='italic 500 31px "Playfair Display", Georgia, serif';
+  let curY=qTop+qPadTop+26;
+  lines.forEach(ln=>{
+    if(ln.text)g.fillText(ln.text,w/2,curY);
+    curY+=ln.gap;
+  });
+
+  // Footer kartu
+  const footStartY=qTop+qBoxH+quoteToFooter+20;
+  g.fillStyle='#cbb2c4';
+  g.font='500 14px "DM Sans", sans-serif';
+  g.fillText('01 · 01 · 2027 — ANOTHER YEAR, STILL YOU',w/2,footStartY);
+
+  try{
+    const url=c.toDataURL('image/png');
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='jesa-2027-wish-card.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    sfxCopy();
+    spawnSparkles(btn,14);
+    btn.textContent='card terdownload ✓';
+    setTimeout(()=>{btn.textContent='download card 🖼'},1900);
+  }catch(err){
+    btn.textContent='gagal download card';
+  }
+}
+
+function fallbackCopy(text){
+  const helper=document.createElement('textarea');
+  helper.value=text;
+  helper.setAttribute('readonly','');
+  helper.style.position='fixed';
+  helper.style.top='-9999px';
+  helper.style.left='-9999px';
+  document.body.appendChild(helper);
+  helper.select();
+  helper.setSelectionRange(0,text.length);
+  let ok=false;
+  try{
+    ok=document.execCommand('copy');
+  }catch(err){
+    ok=false;
+  }
+  helper.remove();
+  return ok;
+}
+
+function copyWish(){
+  const value=document.getElementById('wishText').value.trim();
+  const btn=document.getElementById('copyWishBtn');
+  if(!value)return;
+
+  const done=()=>{
+    sfxCopy();
+    btn.textContent='wish tersalin ✓';
+    setTimeout(()=>{btn.textContent='salin wish 📋'},1800);
+  };
+
+  if(navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(value).then(done).catch(()=>{
+      if(fallbackCopy(value))done();
+      else btn.textContent='blok teks & salin manual';
+    });
+  }else{
+    if(fallbackCopy(value))done();
+    else btn.textContent='blok teks & salin manual';
+  }
+}
+</script>
+</body>
+</html>
+```[cite: 1]
